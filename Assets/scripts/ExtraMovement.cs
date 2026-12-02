@@ -1,0 +1,51 @@
+using System.Collections;
+using Unity.Android.Gradle.Manifest;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class ExtraMovement : MonoBehaviour
+{
+    private bool canDash = true;
+    [SerializeField] private float dashTime;
+    [SerializeField] private float dashSpeed;  
+    [SerializeField] private float dashCooldown; 
+    PlayerInput playerInput; 
+    PlayerMovement bassicMovement;
+    void Awake()
+    {
+        bassicMovement = GetComponent<PlayerMovement>(); 
+        playerInput = GetComponent<PlayerInput>();
+    }
+    void Update()
+    {
+        handleDash(); 
+    }
+    public void handleDash()
+    {
+        InputAction dashAction = playerInput.actions["Dash"];
+        if (dashAction.WasPressedThisFrame() && canDash)
+        {   
+            StartCoroutine(Dash());
+        }
+    }
+
+    IEnumerator Dash()
+    {   
+        canDash = false;
+        float startTime = Time.time; 
+        float origGravity = bassicMovement.gravity; 
+        bassicMovement.gravity = 0f; 
+
+        while(Time.time < startTime + dashTime)
+        {
+            bassicMovement.controller.Move(bassicMovement.movingController() * dashSpeed * Time.deltaTime);
+            //controller.Move(movingController() * totalSpeed * Time.deltaTime);
+
+            yield return null;
+        } 
+        
+        bassicMovement.gravity = origGravity; 
+        yield return new WaitForSeconds(dashCooldown);
+        canDash = true; 
+    }
+}

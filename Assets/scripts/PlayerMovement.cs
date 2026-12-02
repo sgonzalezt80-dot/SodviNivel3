@@ -8,17 +8,17 @@ public class PlayerMovement : MonoBehaviour
 { 
     [SerializeField] float movementSpeed = 15f;
     [SerializeField] float sprintMultiplier = 1.5f; 
-    [SerializeField] float gravity = -50f;
+    [SerializeField] public float gravity = -50f;
     [SerializeField] float jumpHeight = 4f;
     float verticalVelocity; 
     float totalSpeed;
-    //Boolean jumpPressed; 
 
     PlayerInput playerInput;
-    CharacterController controller;
+    public CharacterController controller;
     //
     Vector3 move; 
-
+    ExtraMovement additionalMoves; 
+    PlayerMovement bassicMove; 
     void Awake()
     {
         playerInput = GetComponent<PlayerInput>(); 
@@ -29,31 +29,24 @@ public class PlayerMovement : MonoBehaviour
     {
         handleMovement();
         handleJumping(); 
+        //additionalMoves.handleDash();
     }
 
     void handleMovement()
     {
         Vector2 inputValue = playerInput.actions["Locomotion"].ReadValue<Vector2>();
-        InputAction sprintAction = playerInput.actions["Sprint"];
-    
-
+        //InputAction dashAction = playerInput.actions["Dash"];
+        InputAction sprintAction = playerInput.actions["Sprint"]; 
+        
         totalSpeed = movementSpeed;
-        if (sprintAction.WasPressedThisFrame())
+        if (sprintAction.IsPressed())
         {
-            StartCoroutine(dash());    
+            totalSpeed = totalSpeed * sprintMultiplier;
         }
-
-        controller.Move(movingController() * totalSpeed * handleDash() * Time.deltaTime);
+        controller.Move(movingController() * totalSpeed * Time.deltaTime);
     }
 
-    private IEnumerator dash()
-    {
-        totalSpeed = movementSpeed * sprintMultiplier * 2;
-        controller.Move(movingController() * totalSpeed * handleDash() * Time.deltaTime);
-        yield return new WaitForSeconds(1); 
-    }
-
-    private Vector3 movingController()
+    public Vector3 movingController()
     {
         Vector2 inputValue = playerInput.actions["Locomotion"].ReadValue<Vector2>();
         Vector3 cameraRight = Camera.main.transform.right;
@@ -62,7 +55,7 @@ public class PlayerMovement : MonoBehaviour
         cameraForward.y = 0f;
 
         Vector3 motion = cameraRight * inputValue.x + cameraForward * inputValue.y;
-        motion.y = verticalVelocity / movementSpeed;
+        motion.y = verticalVelocity / movementSpeed; 
         return motion;
     }
 
@@ -82,14 +75,5 @@ public class PlayerMovement : MonoBehaviour
         {
             verticalVelocity += gravity * Time.deltaTime;
         }
-    }
-
-    float handleDash()
-    {
-        float dashVelocity = 1;
-        
-        
-
-        return dashVelocity;
     }
 }
