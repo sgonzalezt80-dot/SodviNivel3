@@ -9,6 +9,8 @@ public class ExtraMovement : MonoBehaviour
     [SerializeField] private float dashTime;
     [SerializeField] private float dashSpeed;  
     [SerializeField] private float dashCooldown; 
+    [SerializeField] private float radiusRaycast; 
+    [SerializeField] private LayerMask layerMask;  
     PlayerInput playerInput; 
     PlayerMovement bassicMovement;
     void Awake()
@@ -19,6 +21,7 @@ public class ExtraMovement : MonoBehaviour
     void Update()
     {
         handleDash(); 
+        handleParry(); 
     }
     public void handleDash()
     {
@@ -47,5 +50,25 @@ public class ExtraMovement : MonoBehaviour
         bassicMovement.gravity = origGravity; 
         yield return new WaitForSeconds(dashCooldown);
         canDash = true; 
+    }
+
+    void handleParry()
+    {
+        InputAction parryAction = playerInput.actions["Parry"]; 
+
+        Ray ray = new Ray(transform.position, transform.forward); 
+        RaycastHit hit; 
+        //Physics.SphereCast(ray, radiusRaycast, out hit, 10f, layerMask);
+
+        if(Physics.SphereCast(ray, radiusRaycast, out hit, radiusRaycast, layerMask))
+        {
+            Debug.Log("Parry!!!");
+        }
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.green; 
+        Gizmos.DrawWireSphere(transform.position, radiusRaycast); 
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,6 +11,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float sprintMultiplier = 1.5f; 
     [SerializeField] public float gravity = -50f;
     [SerializeField] float jumpHeight = 4f;
+    [SerializeField] private Transform modelTransform; 
     float verticalVelocity; 
     float totalSpeed;
 
@@ -43,7 +45,7 @@ public class PlayerMovement : MonoBehaviour
         {
             totalSpeed = totalSpeed * sprintMultiplier;
         }
-        controller.Move(movingController() * totalSpeed * Time.deltaTime);
+        controller.Move(movingController()* totalSpeed * Time.deltaTime);
     }
 
     public Vector3 movingController()
@@ -55,8 +57,17 @@ public class PlayerMovement : MonoBehaviour
         cameraForward.y = 0f;
 
         Vector3 motion = cameraRight * inputValue.x + cameraForward * inputValue.y;
-        motion.y = verticalVelocity / movementSpeed; 
-        return motion;
+        //motion.y = verticalVelocity / movementSpeed; 
+
+        if(motion.magnitude > 0.1f)
+        {
+            Quaternion targetRotain = Quaternion.LookRotation(motion); 
+            modelTransform.rotation = Quaternion.Slerp(modelTransform.rotation, targetRotain, 15f * Time.deltaTime); 
+        }
+        Vector3 velocity = motion; 
+        velocity.y = verticalVelocity / movementSpeed;
+
+        return velocity;
     }
 
     void handleJumping()

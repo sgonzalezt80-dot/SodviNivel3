@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class RaycastTest : MonoBehaviour
 {
-    private float rotationSpeed = 25f;
+    //private float rotationSpeed = 25f;
 
     [SerializeField] private LayerMask whatToDetect; 
     void Update()
