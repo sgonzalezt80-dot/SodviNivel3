@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using NUnit.Framework;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,11 +21,17 @@ public class PlayerMovement : MonoBehaviour
     //
     Vector3 move; 
     ExtraMovement additionalMoves; 
-    PlayerMovement bassicMove; 
+
+    private Animator animator; 
+    private bool isMoving;
+    private bool isRunning;   
+    private bool isGrounded; 
+  
     void Awake()
     {
         playerInput = GetComponent<PlayerInput>(); 
         controller = GetComponent<CharacterController>();
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -32,6 +39,7 @@ public class PlayerMovement : MonoBehaviour
         handleMovement();
         handleJumping(); 
         //additionalMoves.handleDash();
+        updateAnimations(); 
     }
 
     void handleMovement()
@@ -44,13 +52,23 @@ public class PlayerMovement : MonoBehaviour
         if (sprintAction.IsPressed())
         {
             totalSpeed = totalSpeed * sprintMultiplier;
+            isRunning = true; 
         }
+        else
+        {
+            isRunning = false;
+        }
+
+        isMoving = inputValue.magnitude > 0.1f; 
+        
+        
         controller.Move(movingController()* totalSpeed * Time.deltaTime);
     }
 
     public Vector3 movingController()
     {
         Vector2 inputValue = playerInput.actions["Locomotion"].ReadValue<Vector2>();
+
         Vector3 cameraRight = Camera.main.transform.right;
         cameraRight.y = 0f;
         Vector3 cameraForward = Camera.main.transform.forward;
@@ -79,6 +97,7 @@ public class PlayerMovement : MonoBehaviour
             verticalVelocity = -2f;
             if (jumpAction.WasPressedThisFrame())
             {
+                animator.SetTrigger("Jump"); 
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             }
         }
@@ -86,5 +105,12 @@ public class PlayerMovement : MonoBehaviour
         {
             verticalVelocity += gravity * Time.deltaTime;
         }
+    }
+    void updateAnimations()
+    {
+        animator.SetBool("IsMoving", isMoving); 
+        animator.SetBool("IsRunning", isRunning && isMoving);
+        animator.SetBool("IsGrounded", controller.isGrounded); 
+
     }
 }

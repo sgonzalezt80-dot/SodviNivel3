@@ -13,21 +13,27 @@ public class ExtraMovement : MonoBehaviour
     [SerializeField] private LayerMask layerMask;  
     PlayerInput playerInput; 
     PlayerMovement bassicMovement;
+
+    Animator animator; 
+
     void Awake()
     {
         bassicMovement = GetComponent<PlayerMovement>(); 
         playerInput = GetComponent<PlayerInput>();
+        animator = GetComponent<Animator>(); 
     }
     void Update()
     {
         handleDash(); 
         handleParry(); 
+        updateAnimations(); 
     }
     public void handleDash()
     {
         InputAction dashAction = playerInput.actions["Dash"];
         if (dashAction.WasPressedThisFrame() && canDash)
-        {   
+        {    
+            //animator.SetTrigger("CanDash");
             StartCoroutine(Dash());
         }
     }
@@ -39,11 +45,14 @@ public class ExtraMovement : MonoBehaviour
         float origGravity = bassicMovement.gravity; 
         bassicMovement.gravity = 0f; 
 
+        animator.SetBool("IsRunning", false); 
+        animator.SetTrigger("CanDash");
+
         while(Time.time < startTime + dashTime)
         {
             bassicMovement.controller.Move(bassicMovement.movingController() * dashSpeed * Time.deltaTime);
             //controller.Move(movingController() * totalSpeed * Time.deltaTime);
-
+            //animator.SetBool("canDash", canDash); 
             yield return null;
         } 
         
@@ -70,5 +79,10 @@ public class ExtraMovement : MonoBehaviour
     {
         Gizmos.color = Color.green; 
         Gizmos.DrawWireSphere(transform.position, radiusRaycast); 
+    }
+
+    void updateAnimations()
+    {
+        animator.SetBool("canDash", canDash); 
     }
 }
