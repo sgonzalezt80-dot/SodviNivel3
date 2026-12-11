@@ -1530,6 +1530,7 @@ GameObject:
   - component: {fileID: 1919579369}
   - component: {fileID: 1919579373}
   - component: {fileID: 1919579375}
+  - component: {fileID: 1919579376}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1648,7 +1649,8 @@ MonoBehaviour:
   layerMask:
     serializedVersion: 2
     m_Bits: 64
-  attackColdown: 5
+  attackColdown: 0.8
+  parryColdown: 0
 --- !u!95 &1919579374
 Animator:
   serializedVersion: 7
@@ -1684,6 +1686,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandleAttack
   attackCollider: {fileID: 1281505608}
+--- !u!114 &1919579376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919579368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3780bc18c088436459d87e363c57d1e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  parryCollider: {fileID: 919132149464797009}
 --- !u!4 &2003565197000346
 Transform:
   m_ObjectHideFlags: 0
@@ -3489,6 +3504,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 543450653399045610}
+  - component: {fileID: 919132149464797009}
+  - component: {fileID: 919132149464797010}
   m_Layer: 0
   m_Name: Cube.011
   m_TagString: Untagged
@@ -3496,6 +3513,40 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &919132149464797009
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132149464797008}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 2.13, z: 1}
+  m_Center: {x: 0, y: 1.04, z: 0.87}
+--- !u!114 &919132149464797010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132149464797008}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3780bc18c088436459d87e363c57d1e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandleParry
+  parryCollider: {fileID: 0}
 --- !u!1 &920390689027548976
 GameObject:
   m_ObjectHideFlags: 0

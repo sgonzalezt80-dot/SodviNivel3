@@ -13,13 +13,17 @@ public class ExtraMovement : MonoBehaviour
     [SerializeField] private LayerMask layerMask;  
     PlayerInput playerInput; 
     PlayerMovement bassicMovement;
+    CharacterController controller; 
     Animator animator; 
 
-    [SerializeField] private float attackColdown; 
+    [SerializeField] private float attackColdown;
+    [SerializeField] private float parryColdown; 
     private float attackTimer; 
+    private float parryTimer; 
 
     void Awake()
-    {
+    {   
+        controller = GetComponent<CharacterController>(); 
         bassicMovement = GetComponent<PlayerMovement>(); 
         playerInput = GetComponent<PlayerInput>();
         animator = GetComponent<Animator>();
@@ -65,34 +69,26 @@ public class ExtraMovement : MonoBehaviour
         canDash = true; 
     }
 
-    void handleParry()
-    {
-        InputAction parryAction = playerInput.actions["Parry"]; 
-
-        Ray ray = new Ray(transform.position, transform.forward); 
-
-        RaycastHit hit; 
-        //Physics.SphereCast(ray, radiusRaycast, out hit, 10f, layerMask);
-
-        if(Physics.SphereCast(ray, radiusRaycast, out hit, radiusRaycast, layerMask))
-        {
-            //Debug.Log("Parry!!!");
-        }
-    }
     void handleAttack()
     {
         InputAction attackAction = playerInput.actions["Attack"];
         attackTimer += Time.deltaTime; 
-        if (attackAction.WasPressedThisFrame() && attackTimer >= attackColdown)
+        if (attackAction.WasPressedThisFrame() && attackTimer >= attackColdown && controller.isGrounded)
         {
             attackTimer = 0; 
             animator.SetTrigger("Attack");
         }
     }
-    void OnDrawGizmos()
+    
+    void handleParry()
     {
-        Gizmos.color = Color.green; 
-        Gizmos.DrawWireSphere(transform.position, radiusRaycast); 
+        InputAction parryAction = playerInput.actions["Parry"]; 
+        parryTimer += Time.deltaTime;
+        if (parryAction.WasPressedThisFrame() && parryTimer >= parryColdown &&  controller.isGrounded)
+        {
+            parryTimer = 0;
+            animator.SetTrigger("Parry");
+        }
     }
 
     void updateAnimations()
