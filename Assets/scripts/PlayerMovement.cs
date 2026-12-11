@@ -106,6 +106,7 @@ public class PlayerMovement : MonoBehaviour
             verticalVelocity += gravity * Time.deltaTime;
         }
     }
+
     void updateAnimations()
     {
         animator.SetBool("IsMoving", isMoving); 

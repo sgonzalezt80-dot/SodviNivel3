@@ -13,20 +13,24 @@ public class ExtraMovement : MonoBehaviour
     [SerializeField] private LayerMask layerMask;  
     PlayerInput playerInput; 
     PlayerMovement bassicMovement;
-
     Animator animator; 
+
+    [SerializeField] private float attackColdown; 
+    private float attackTimer; 
 
     void Awake()
     {
         bassicMovement = GetComponent<PlayerMovement>(); 
         playerInput = GetComponent<PlayerInput>();
-        animator = GetComponent<Animator>(); 
+        animator = GetComponent<Animator>();
+        //attackCollider = GetComponent<BoxCollider>(); 
     }
     void Update()
     {
         handleDash(); 
         handleParry(); 
-        updateAnimations(); 
+        updateAnimations();  
+        handleAttack(); 
     }
     public void handleDash()
     {
@@ -66,15 +70,25 @@ public class ExtraMovement : MonoBehaviour
         InputAction parryAction = playerInput.actions["Parry"]; 
 
         Ray ray = new Ray(transform.position, transform.forward); 
+
         RaycastHit hit; 
         //Physics.SphereCast(ray, radiusRaycast, out hit, 10f, layerMask);
 
         if(Physics.SphereCast(ray, radiusRaycast, out hit, radiusRaycast, layerMask))
         {
-            Debug.Log("Parry!!!");
+            //Debug.Log("Parry!!!");
         }
     }
-
+    void handleAttack()
+    {
+        InputAction attackAction = playerInput.actions["Attack"];
+        attackTimer += Time.deltaTime; 
+        if (attackAction.WasPressedThisFrame() && attackTimer >= attackColdown)
+        {
+            attackTimer = 0; 
+            animator.SetTrigger("Attack");
+        }
+    }
     void OnDrawGizmos()
     {
         Gizmos.color = Color.green; 
